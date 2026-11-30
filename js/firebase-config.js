@@ -3,10 +3,10 @@
    Пока в apiKey стоит "PASTE_...", сайт работает локально, без входа через облако. */
 export const PROJECT_NAME = 'rook-chess';
 export const firebaseConfig = {
-  apiKey: 'PASTE_API_KEY',
-  authDomain: 'rook-chess.firebaseapp.com',
-  projectId: 'rook-chess',
-  storageBucket: 'rook-chess.firebasestorage.app',
-  messagingSenderId: 'PASTE_SENDER_ID',
-  appId: 'PASTE_APP_ID'
+  apiKey: 'AIzaSyDP4U4SaQLgNvJvs_PIPCendAFroUnUe2Y',
+  authDomain: 'rook-chess-336f1.firebaseapp.com',
+  projectId: 'rook-chess-336f1',
+  storageBucket: 'rook-chess-336f1.firebasestorage.app',
+  messagingSenderId: '461120971420',
+  appId: '1:461120971420:web:61340f3038ab0b95f94359'
 };
