@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function linkPath(name) {
+      return /databases/$(database)/documents/chesscomLinks/$(name.lower());
+    }
+
+    // Профиль игрока: видит и меняет только владелец
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      // при создании профиля привязку Chess.com указывать нельзя
+      allow create: if isOwner(uid) && request.resource.data.get('chesscom', null) == null;
+      // привязку Chess.com можно менять только вместе с «замком» в chesscomLinks, принадлежащим этому же uid
+      allow update: if isOwner(uid) && (
+        request.resource.data.get('chesscom', null) == resource.data.get('chesscom', null)
+        || request.resource.data.get('chesscom', null) == null
+        || (request.resource.data.chesscom.username is string
+            && existsAfter(linkPath(request.resource.data.chesscom.username))
+            && getAfter(linkPath(request.resource.data.chesscom.username)).data.uid == request.auth.uid)
+      );
+      allow delete: if false;
+    }
+
+    // «Замок» ника Chess.com: один ник = один владелец
+    match /chesscomLinks/{name} {
+      allow get: if signedIn();          // нужно, чтобы проверить, не занят ли ник
+      allow list: if false;              // перечислять чужие привязки нельзя
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.username is string
+        && request.resource.data.username.lower() == name
+        && name.size() >= 3 && name.size() <= 25;
+      allow update: if false;            // перепривязать чужой ник нельзя
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+  }
+}
